@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Bulk Messenger</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ccc;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.connected {
+            background: #10b981;
+        }
+
+        .status-indicator.connecting {
+            background: #f59e0b;
+        }
+
+        .status-indicator.error {
+            background: #ef4444;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .qr-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        #qrcode {
+            max-width: 256px;
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            background: white;
+            padding: 10px;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .status-message.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        .status-message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .status-message.warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .status-message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        textarea,
+        input[type="file"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="tel"]:focus,
+        textarea:focus,
+        input[type="file"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: #6b7280;
+        }
+
+        button.danger {
+            background: #ef4444;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .button-group button {
+            flex: 1;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f9fafb;
+        }
+
+        .file-upload-label:hover {
+            border-color: #667eea;
+            background: #f3f4f6;
+        }
+
+        .file-upload-label.has-file {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+
+        .results-container {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .result-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .result-item.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .result-item.failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .info-box h3 {
+            color: #0369a1;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .info-box p {
+            color: #0c4a6e;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .info-box code {
+            background: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .bulk-actions {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .bulk-actions button {
+            width: auto;
+            padding: 8px 16px;
+            font-size: 0.875rem;
+        }
+
+        .checkbox-cell {
+            text-align: center;
+        }
+
+        .checkbox-cell input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .editable-cell {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .editable-cell:hover {
+            background: #f3f4f6;
+        }
+
+        .editable-cell input {
+            width: 100%;
+            padding: 6px;
+            border: 2px solid #667eea;
+            border-radius: 4px;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .advanced-options {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .advanced-options h4 {
+            margin-bottom: 15px;
+            color: #374151;
+        }
+
+        .option-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .option-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .preview-box {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .preview-box h5 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .preview-content {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .stats-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📱 WhatsApp Bulk Messenger</h1>
+            <p>Scan QR code to login and send bulk messages via CSV</p>
+        </header>
+
+        <div class="main-content">
+            <!-- WhatsApp Connection Card -->
+            <div class="card">
+                <h2>
+                    <span class="status-indicator" id="statusIndicator"></span>
+                    WhatsApp Connection
+                </h2>
+                
+                <div id="statusMessage" class="status-message info">
+                    Initializing WhatsApp client...
+                </div>
+
+                <div id="qrSection" class="qr-container">
+                    <div class="spinner"></div>
+                    <p id="qrLoadingMessage" style="margin-top: 15px; color: #6b7280; font-weight: 500;">Initializing WhatsApp client...</p>
+                    <p style="margin-top: 10px; color: #9ca3af; font-size: 0.875rem;">This may take 10-30 seconds on first load</p>
+                </div>
+
+                <div id="connectedSection" class="hidden">
+                    <div class="status-message success">
+                        ✅ Connected to WhatsApp successfully!
+                    </div>
+                    <button onclick="logout()" class="danger">Logout</button>
+                </div>
+            </div>
+
+            <!-- Single Message Card -->
+            <div class="card">
+                <h2>📨 Send Single Message</h2>
+                
+                <form id="singleMessageForm" onsubmit="sendSingleMessage(event)">
+                    <div class="form-group">
+                        <label for="phoneNumber">Phone Number (with country code)</label>
+                        <input 
+                            type="tel" 
+                            id="phoneNumber" 
+                            placeholder="e.g., 1234567890 or +1234567890"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea 
+                            id="message" 
+                            placeholder="Type your message here..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" id="sendBtn" disabled>Send Message</button>
+                </form>
+
+                <div class="info-box">
+                    <h3>ℹ️ Phone Number Format</h3>
+                    <p>Enter phone number with country code without '+' symbol. Example: <code>923001234567</code> for Pakistan or <code>1234567890</code> for US.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bulk Messaging Card -->
+        <div class="card">
+            <h2>📤 Send Bulk Messages via CSV</h2>
+            
+            <!-- Step 1: Upload CSV -->
+            <div id="uploadSection">
+                <div class="form-group">
+                    <label>Upload CSV File</label>
+                    <div class="file-upload-wrapper">
+                        <input 
+                            type="file" 
+                            id="csvFile" 
+                            accept=".csv"
+                            onchange="handleFileSelect(event)"
+                        >
+                        <label for="csvFile" class="file-upload-label" id="fileLabel">
+                            <div>
+                                <div style="font-size: 2rem; margin-bottom: 10px;">📄</div>
+                                <div style="font-weight: 600; margin-bottom: 5px;">Click to upload CSV file</div>
+                                <div style="font-size: 0.875rem; color: #6b7280;">or drag and drop</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Contacts Table -->
+            <div id="contactsSection" class="hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="margin: 0;">
+                        📋 Contacts Preview 
+                        <span class="stats-badge" id="contactsCount">0 contacts</span>
+                    </h3>
+                    <button onclick="resetUpload()" style="width: auto; padding: 8px 16px; background: #6b7280;">
+                        Upload Different File
+                    </button>
+                </div>
+
+                <!-- Bulk Actions -->
+                <div class="bulk-actions">
+                    <span style="font-weight: 600; color: #374151;">Bulk Actions:</span>
+                    <button onclick="selectAll()" style="background: #10b981;">✓ Select All</button>
+                    <button onclick="deselectAll()" style="background: #f59e0b;">✗ Deselect All</button>
+                    <button onclick="deleteSelected()" style="background: #ef4444;">🗑️ Delete Selected</button>
+                    <span style="margin-left: auto; color: #6b7280;" id="selectedCount">0 selected</span>
+                </div>
+                
+                <div style="max-height: 400px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 20px;">
+                    <table id="contactsTable" style="width: 100%; border-collapse: collapse;">
+                        <thead style="background: #f9fafb; position: sticky; top: 0; z-index: 10;">
+                            <tr>
+                                <th style="padding: 12px; text-align: center; border-bottom: 2px solid #e5e7eb; font-weight: 600; width: 50px;">
+                                    <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" style="width: 18px; height: 18px; cursor: pointer;">
+                                </th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #e5e7eb; font-weight: 600; width: 60px;">#</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #e5e7eb; font-weight: 600;">Name</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #e5e7eb; font-weight: 600;">Phone Number</th>
+                                <th style="padding: 12px; text-align: center; border-bottom: 2px solid #e5e7eb; font-weight: 600; width: 80px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contactsTableBody">
+                            <!-- Contacts will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="form-group">
+                    <label for="messageTemplate">Message Template (use {{name}} for personalization)</label>
+                    <textarea 
+                        id="messageTemplate" 
+                        placeholder="Hello {{name}}, this is a message from our team!"
+                        required
+                        style="min-height: 100px;"
+                        oninput="updatePreview()"
+                    ></textarea>
+                    <div style="font-size: 0.875rem; color: #6b7280; margin-top: 5px;">
+                        💡 Use <code>{{name}}</code> to insert the contact's name
+                    </div>
+                </div>
+
+                <!-- Advanced Options -->
+                <div class="advanced-options">
+                    <h4>⚙️ Advanced Options</h4>
+                    
+                    <div class="option-group">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="messageDelay">Delay Between Messages (milliseconds)</label>
+                            <input 
+                                type="number" 
+                                id="messageDelay" 
+                                value="2000" 
+                                min="1000" 
+                                max="10000" 
+                                step="500"
+                                placeholder="2000"
+                            >
+                            <div style="font-size: 0.75rem; color: #6b7280; margin-top: 5px;">
+                                Recommended: 2000-5000ms (2-5 seconds)
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="imageUpload">Attach Image (Optional)</label>
+                            <input 
+                                type="file" 
+                                id="imageUpload" 
+                                accept="image/*"
+                                onchange="handleImageSelect(event)"
+                            >
+                            <div style="font-size: 0.75rem; color: #6b7280; margin-top: 5px;">
+                                Supported: JPG, PNG, GIF (Max 10MB)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="imagePreviewContainer" class="hidden">
+                        <label>Image Preview:</label>
+                        <div style="position: relative; display: inline-block;">
+                            <img id="imagePreview" class="image-preview" alt="Preview">
+                            <button 
+                                onclick="removeImage()" 
+                                style="position: absolute; top: 5px; right: 5px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: 16px; line-height: 1;"
+                            >×</button>
+                        </div>
+                    </div>
+
+                    <!-- Message Preview -->
+                    <div class="preview-box">
+                        <h5>📱 Message Preview</h5>
+                        <div class="preview-content" id="messagePreview">
+                            Type a message to see preview...
+                        </div>
+                        <div style="font-size: 0.75rem; color: #6b7280; margin-top: 8px;">
+                            Preview shows message for: <strong id="previewName">First Contact</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="progressSection" class="hidden">
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill" id="progressBar"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span id="progressText">Processing...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                </div>
+
+                <div id="resultsSection" class="hidden">
+                    <h3 style="margin-top: 20px; margin-bottom: 10px;">Results</h3>
+                    <div class="results-container" id="resultsContainer"></div>
+                </div>
+
+                <button onclick="sendBulkMessages()" id="bulkSendBtn" disabled>Send Bulk Messages</button>
+            </div>
+
+            <div class="info-box">
+                <h3>📋 CSV File Format</h3>
+                <p>Your CSV file should have two columns:</p>
+                <ul style="margin-top: 10px; margin-left: 20px; line-height: 1.8;">
+                    <li><code>name</code>: Contact name (first column)</li>
+                    <li><code>phone</code> or <code>number</code>: Phone number with country code (second column)</li>
+                </ul>
+                <p style="margin-top: 10px;">Example CSV format:</p>
+                <pre style="background: white; padding: 10px; border-radius: 4px; margin-top: 8px; overflow-x: auto;">name,phone
+John Doe,923001234567
+Jane Smith,1234567890
+Ahmed Khan,919876543210</pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let isConnected = false;
+        let selectedFile = null;
+        let parsedContacts = [];
+        let uploadedFilePath = null;
+        let selectedImage = null;
+
+        // Socket event listeners
+        socket.on('qr', (qrData) => {
+            document.getElementById('qrSection').innerHTML = `
+                <img id="qrcode" src="${qrData}" alt="QR Code">
+                <p style="margin-top: 15px; color: #6b7280;">Scan this QR code with WhatsApp</p>
+            `;
+            updateStatus('Scan QR code with WhatsApp mobile app', 'warning', 'connecting');
+        });
+
+        socket.on('ready', (data) => {
+            isConnected = true;
+            document.getElementById('qrSection').classList.add('hidden');
+            document.getElementById('connectedSection').classList.remove('hidden');
+            updateStatus(data.message, 'success', 'connected');
+            enableForms();
+        });
+
+        socket.on('status', (data) => {
+            console.log('Status update:', data);
+            if (data.status === 'ready') {
+                isConnected = true;
+                document.getElementById('qrSection').classList.add('hidden');
+                document.getElementById('connectedSection').classList.remove('hidden');
+                enableForms();
+            }
+            updateStatusFromSocket(data);
+        });
+
+        socket.on('loading', (data) => {
+            const loadingMsg = document.getElementById('qrLoadingMessage');
+            if (loadingMsg) {
+                loadingMsg.textContent = `Loading WhatsApp: ${data.percent}% - ${data.message}`;
+            }
+            updateStatus(`Loading: ${data.message} (${data.percent}%)`, 'info', 'connecting');
+        });
+
+        socket.on('bulk_progress', (data) => {
+            const percent = Math.round((data.current / data.total) * 100);
+            document.getElementById('progressBar').style.width = percent + '%';
+            
+            let progressText = `Sent ${data.current} of ${data.total} messages (${data.success} success, ${data.failed} failed)`;
+            if (data.currentContact) {
+                progressText = `Sending to ${data.currentContact}... ${data.current}/${data.total}`;
+            }
+            
+            document.getElementById('progressText').textContent = progressText;
+            document.getElementById('progressPercent').textContent = percent + '%';
+        });
+
+        function updateStatus(message, type, indicator) {
+            const statusMsg = document.getElementById('statusMessage');
+            const statusInd = document.getElementById('statusIndicator');
+            
+            statusMsg.textContent = message;
+            statusMsg.className = `status-message ${type}`;
+            
+            statusInd.className = `status-indicator ${indicator}`;
+        }
+
+        function updateStatusFromSocket(data) {
+            const statusMap = {
+                'qr_generated': { type: 'warning', indicator: 'connecting' },
+                'authenticated': { type: 'info', indicator: 'connecting' },
+                'ready': { type: 'success', indicator: 'connected' },
+                'disconnected': { type: 'error', indicator: 'error' },
+                'auth_failure': { type: 'error', indicator: 'error' }
+            };
+            
+            const status = statusMap[data.status] || { type: 'info', indicator: 'connecting' };
+            updateStatus(data.message, status.type, status.indicator);
+        }
+
+        function enableForms() {
+            document.getElementById('sendBtn').disabled = false;
+        }
+
+        async function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedFile = file;
+                const fileLabel = document.getElementById('fileLabel');
+                fileLabel.classList.add('has-file');
+                fileLabel.innerHTML = `
+                    <div>
+                        <div class="spinner"></div>
+                        <div style="font-weight: 600; margin-top: 10px;">Processing ${file.name}...</div>
+                    </div>
+                `;
+                
+                // Parse CSV
+                const formData = new FormData();
+                formData.append('csvfile', file);
+                
+                try {
+                    const response = await fetch('/api/parse-csv', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        parsedContacts = data.contacts;
+                        uploadedFilePath = data.filePath;
+                        displayContactsTable(data.contacts);
+                        
+                        // Hide upload section, show contacts section
+                        document.getElementById('uploadSection').classList.add('hidden');
+                        document.getElementById('contactsSection').classList.remove('hidden');
+                        
+                        if (isConnected) {
+                            document.getElementById('bulkSendBtn').disabled = false;
+                        }
+                    } else {
+                        alert('❌ Error: ' + data.message);
+                        resetFileLabel();
+                    }
+                } catch (error) {
+                    alert('❌ Error parsing CSV: ' + error.message);
+                    resetFileLabel();
+                }
+            }
+        }
+        
+        function displayContactsTable(contacts) {
+            const tbody = document.getElementById('contactsTableBody');
+            tbody.innerHTML = '';
+            
+            // Add selected property to all contacts
+            contacts.forEach((contact, index) => {
+                if (contact.selected === undefined) {
+                    contact.selected = true;
+                }
+                
+                const row = document.createElement('tr');
+                row.style.borderBottom = '1px solid #e5e7eb';
+                row.id = `contact-row-${contact.id}`;
+                
+                row.innerHTML = `
+                    <td class="checkbox-cell" style="padding: 12px;">
+                        <input 
+                            type="checkbox" 
+                            ${contact.selected ? 'checked' : ''}
+                            onchange="toggleContact(${contact.id}, this.checked)"
+                        >
+                    </td>
+                    <td style="padding: 12px;">${contact.id}</td>
+                    <td style="padding: 12px;" class="editable-cell" onclick="editName(${contact.id})">
+                        <span id="name-${contact.id}">${contact.name}</span>
+                    </td>
+                    <td style="padding: 12px; font-family: monospace;" class="editable-cell" onclick="editPhone(${contact.id})">
+                        <span id="phone-${contact.id}">${contact.phone}</span>
+                    </td>
+                    <td style="padding: 12px; text-align: center;">
+                        <button class="delete-btn" onclick="deleteContact(${contact.id})">Delete</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            updateContactsStats();
+            updatePreview();
+        }
+        
+        // Bulk Actions Functions
+        function toggleContact(id, checked) {
+            const contact = parsedContacts.find(c => c.id === id);
+            if (contact) {
+                contact.selected = checked;
+            }
+            updateContactsStats();
+        }
+
+        function toggleSelectAll(checkbox) {
+            parsedContacts.forEach(contact => {
+                contact.selected = checkbox.checked;
+            });
+            displayContactsTable(parsedContacts);
+        }
+
+        function selectAll() {
+            parsedContacts.forEach(contact => contact.selected = true);
+            document.getElementById('selectAllCheckbox').checked = true;
+            displayContactsTable(parsedContacts);
+        }
+
+        function deselectAll() {
+            parsedContacts.forEach(contact => contact.selected = false);
+            document.getElementById('selectAllCheckbox').checked = false;
+            displayContactsTable(parsedContacts);
+        }
+
+        function deleteSelected() {
+            const selectedCount = parsedContacts.filter(c => c.selected).length;
+            if (selectedCount === 0) {
+                alert('No contacts selected');
+                return;
+            }
+            
+            if (confirm(`Delete ${selectedCount} selected contact(s)?`)) {
+                parsedContacts = parsedContacts.filter(c => !c.selected);
+                displayContactsTable(parsedContacts);
+            }
+        }
+
+        function deleteContact(id) {
+            if (confirm('Delete this contact?')) {
+                parsedContacts = parsedContacts.filter(c => c.id !== id);
+                displayContactsTable(parsedContacts);
+            }
+        }
+
+        function editName(id) {
+            const contact = parsedContacts.find(c => c.id === id);
+            if (!contact) return;
+            
+            const newName = prompt('Edit name:', contact.name);
+            if (newName !== null && newName.trim() !== '') {
+                contact.name = newName.trim();
+                document.getElementById(`name-${id}`).textContent = contact.name;
+                updatePreview();
+            }
+        }
+
+        function editPhone(id) {
+            const contact = parsedContacts.find(c => c.id === id);
+            if (!contact) return;
+            
+            const newPhone = prompt('Edit phone number:', contact.phone);
+            if (newPhone !== null && newPhone.trim() !== '') {
+                contact.phone = newPhone.trim().replace(/[^0-9]/g, '');
+                document.getElementById(`phone-${id}`).textContent = contact.phone;
+            }
+        }
+
+        function updateContactsStats() {
+            const total = parsedContacts.length;
+            const selected = parsedContacts.filter(c => c.selected).length;
+            
+            document.getElementById('contactsCount').textContent = `${total} contact${total !== 1 ? 's' : ''}`;
+            document.getElementById('selectedCount').textContent = `${selected} selected`;
+            
+            if (isConnected && selected > 0) {
+                document.getElementById('bulkSendBtn').disabled = false;
+            } else {
+                document.getElementById('bulkSendBtn').disabled = true;
+            }
+        }
+
+        // Image handling
+        function handleImageSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedImage = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            selectedImage = null;
+            document.getElementById('imageUpload').value = '';
+            document.getElementById('imagePreviewContainer').classList.add('hidden');
+        }
+
+        // Message preview
+        function updatePreview() {
+            const template = document.getElementById('messageTemplate').value;
+            const firstSelected = parsedContacts.find(c => c.selected);
+            
+            if (firstSelected && template) {
+                const preview = template.replace(/\{\{name\}\}/gi, firstSelected.name);
+                document.getElementById('messagePreview').textContent = preview;
+                document.getElementById('previewName').textContent = firstSelected.name;
+            } else if (template) {
+                const preview = template.replace(/\{\{name\}\}/gi, 'Contact Name');
+                document.getElementById('messagePreview').textContent = preview;
+                document.getElementById('previewName').textContent = 'Sample Contact';
+            } else {
+                document.getElementById('messagePreview').textContent = 'Type a message to see preview...';
+            }
+        }
+        
+        function resetUpload() {
+            selectedFile = null;
+            parsedContacts = [];
+            uploadedFilePath = null;
+            selectedImage = null;
+            
+            document.getElementById('uploadSection').classList.remove('hidden');
+            document.getElementById('contactsSection').classList.add('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('progressSection').classList.add('hidden');
+            
+            document.getElementById('csvFile').value = '';
+            document.getElementById('messageTemplate').value = '';
+            document.getElementById('messageDelay').value = '2000';
+            removeImage();
+            
+            resetFileLabel();
+        }
+        
+        function resetFileLabel() {
+            const fileLabel = document.getElementById('fileLabel');
+            fileLabel.classList.remove('has-file');
+            fileLabel.innerHTML = `
+                <div>
+                    <div style="font-size: 2rem; margin-bottom: 10px;">📄</div>
+                    <div style="font-weight: 600; margin-bottom: 5px;">Click to upload CSV file</div>
+                    <div style="font-size: 0.875rem; color: #6b7280;">or drag and drop</div>
+                </div>
+            `;
+        }
+
+        async function sendSingleMessage(event) {
+            event.preventDefault();
+            
+            const phone = document.getElementById('phoneNumber').value;
+            const message = document.getElementById('message').value;
+            const sendBtn = document.getElementById('sendBtn');
+            
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
+            
+            try {
+                const response = await fetch('/api/send-message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ number: phone, message: message })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ Message sent successfully!');
+                    document.getElementById('singleMessageForm').reset();
+                } else {
+                    alert('❌ Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('❌ Error sending message: ' + error.message);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send Message';
+            }
+        }
+
+        async function sendBulkMessages() {
+            const messageTemplate = document.getElementById('messageTemplate').value.trim();
+            const messageDelay = document.getElementById('messageDelay').value;
+            const selectedCount = parsedContacts.filter(c => c.selected).length;
+            
+            if (!messageTemplate) {
+                alert('Please enter a message template');
+                return;
+            }
+            
+            if (selectedCount === 0) {
+                alert('Please select at least one contact');
+                return;
+            }
+            
+            // Confirmation dialog
+            let confirmMsg = `Send messages to ${selectedCount} selected contact(s)?`;
+            if (selectedImage) {
+                confirmMsg += '\n\n📷 Image will be attached to all messages.';
+            }
+            confirmMsg += `\n⏱️ Delay: ${messageDelay}ms between messages`;
+            
+            if (!confirm(confirmMsg)) {
+                return;
+            }
+            
+            const bulkSendBtn = document.getElementById('bulkSendBtn');
+            const progressSection = document.getElementById('progressSection');
+            const resultsSection = document.getElementById('resultsSection');
+            
+            bulkSendBtn.disabled = true;
+            bulkSendBtn.textContent = 'Sending...';
+            progressSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            
+            // Reset progress
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressText').textContent = 'Starting...';
+            document.getElementById('progressPercent').textContent = '0%';
+            
+            try {
+                // Use FormData for file upload
+                const formData = new FormData();
+                formData.append('contactsJson', JSON.stringify(parsedContacts));
+                formData.append('messageTemplate', messageTemplate);
+                formData.append('delay', messageDelay);
+                if (uploadedFilePath) {
+                    formData.append('filePath', uploadedFilePath);
+                }
+                if (selectedImage) {
+                    formData.append('image', selectedImage);
+                }
+                
+                const response = await fetch('/api/send-bulk', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data.results);
+                    resultsSection.classList.remove('hidden');
+                    alert(`✅ Bulk messaging completed!\n\nTotal: ${data.results.total}\nSuccess: ${data.results.success}\nFailed: ${data.results.failed}`);
+                } else {
+                    alert('❌ Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('❌ Error sending bulk messages: ' + error.message);
+            } finally {
+                bulkSendBtn.disabled = false;
+                bulkSendBtn.textContent = 'Send Bulk Messages';
+                progressSection.classList.add('hidden');
+            }
+        }
+
+        function displayResults(results) {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = '';
+            
+            const summary = document.createElement('div');
+            summary.innerHTML = `
+                <div style="padding: 15px; background: white; border-radius: 6px; margin-bottom: 15px;">
+                    <strong>Summary:</strong> ${results.success} succeeded, ${results.failed} failed out of ${results.total} total
+                </div>
+            `;
+            container.appendChild(summary);
+            
+            results.details.forEach((result, index) => {
+                const div = document.createElement('div');
+                div.className = `result-item ${result.status}`;
+                
+                if (result.status === 'success') {
+                    div.innerHTML = `
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>✅ <strong>${result.name}</strong> (${result.phone})</span>
+                            <span style="opacity: 0.7;">Row ${result.row}</span>
+                        </div>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>❌ <strong>${result.name}</strong> ${result.phone ? '(' + result.phone + ')' : ''}</span>
+                            <span style="opacity: 0.7;">Row ${result.row}</span>
+                        </div>
+                        <div style="margin-top: 5px; font-size: 0.85rem; opacity: 0.8;">
+                            Error: ${result.error || 'Unknown error'}
+                        </div>
+                    `;
+                }
+                
+                container.appendChild(div);
+            });
+        }
+
+        async function logout() {
+            if (!confirm('Are you sure you want to logout?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/logout', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    isConnected = false;
+                    document.getElementById('qrSection').classList.remove('hidden');
+                    document.getElementById('connectedSection').classList.add('hidden');
+                    document.getElementById('qrSection').innerHTML = `
+                        <div class="spinner"></div>
+                        <p style="margin-top: 15px; color: #6b7280;">Waiting for QR code...</p>
+                    `;
+                    updateStatus('Logged out. Waiting for new QR code...', 'info', 'connecting');
+                    
+                    // Disable forms
+                    document.getElementById('sendBtn').disabled = true;
+                    document.getElementById('bulkSendBtn').disabled = true;
+                }
+            } catch (error) {
+                alert('Error during logout: ' + error.message);
+            }
+        }
+
+        // Check initial status on page load
+        fetch('/api/status')
+            .then(response => response.json())
+            .then(data => {
+                if (data.ready) {
+                    isConnected = true;
+                    document.getElementById('qrSection').classList.add('hidden');
+                    document.getElementById('connectedSection').classList.remove('hidden');
+                    updateStatus('Connected to WhatsApp', 'success', 'connected');
+                    enableForms();
+                }
+            })
+            .catch(error => console.error('Error checking status:', error));
+    </script>
+</body>
+</html>
+
